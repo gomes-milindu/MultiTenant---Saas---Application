@@ -14,7 +14,7 @@ public class SupabaseStorageService : IFileStorageService
     {
         _httpClient = httpClient;
 
-        var rawUrl = Environment.GetEnvironmentVariable("SUPERBASE__URL");
+        var rawUrl = Environment.GetEnvironmentVariable("Supabase__Url");
         if (string.IsNullOrWhiteSpace(rawUrl) || !Uri.TryCreate(rawUrl, UriKind.Absolute, out _))
         {
             throw new InvalidOperationException(
@@ -22,10 +22,10 @@ public class SupabaseStorageService : IFileStorageService
         }
 
         _supabaseUrl = rawUrl.TrimEnd('/');
-        _serviceRoleKey = Environment.GetEnvironmentVariable("SUPERBASE__KEY")
-            ?? throw new InvalidOperationException("SUPERBASE__KEY is not configured in .env file.");
-        _bucketName = Environment.GetEnvironmentVariable("BUCKET__NAME")
-            ?? throw new InvalidOperationException("BUCKET__NAME is not configured in .env file.");
+        _serviceRoleKey = Environment.GetEnvironmentVariable("Supabase__ServiceRoleKey")
+            ?? throw new InvalidOperationException("Supabase ServiceRoleKey is not configured in .env file.");
+        _bucketName = Environment.GetEnvironmentVariable("Supabase__BucketName")
+            ?? throw new InvalidOperationException("Supabase BucketName is not configured in .env file.");
     }
 
     public async Task<string> UploadFileAsync(IFormFile file, string folderPath)

@@ -107,7 +107,7 @@ namespace WebApplication1.Service.Impl
                 Status = AccountStatus.Pending,
                 CreatedAt = now,
                 UpdatedAt = now,
-                Role = UserRole.Teacher,
+                Role = UserRole.Student,
 
                 Credential = new UserCredential
                 {

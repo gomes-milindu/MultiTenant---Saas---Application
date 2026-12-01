@@ -57,5 +57,27 @@ namespace WebApplication1.Repository.Impl
             return await _context.Enrollments
                 .AnyAsync(e => e.StudentUserId == studentUserId && e.ClassId == classId);
         }
+
+        public async Task<IEnumerable<Enrollment>> GetPendingRequestsAsync(Guid? teacherUserId = null, Guid? classId = null)
+        {
+            var query = _context.Enrollments.Include(e => e.Student).ThenInclude(u => u.Profile).Include(e => e.Class)
+                    .ThenInclude(c => c.Subject).Include(e => e.Class).ThenInclude(c => c.Batch).Include(e => e.Class)
+                    .ThenInclude(c => c.Institute).Include(e => e.Class).ThenInclude(c => c.Teacher).Where(e => e.Status == EnrollmentStatus.Pending);
+
+            if (teacherUserId.HasValue && teacherUserId.Value != Guid.Empty)
+            {
+                query = query.Where(e => e.Class.TeacherUserId == teacherUserId.Value);
+            }
+
+            if (classId.HasValue && classId.Value != Guid.Empty)
+            {
+                query = query.Where(e => e.ClassId == classId.Value);
+            }
+
+            return await query
+                .OrderByDescending(e => e.RequestedAt)
+                .AsNoTracking()
+                .ToListAsync();
+        }
     }
 }

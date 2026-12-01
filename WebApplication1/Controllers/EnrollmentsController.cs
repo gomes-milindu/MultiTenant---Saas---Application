@@ -49,6 +49,42 @@ namespace WebApplication1.Controllers
         }
 
 
+        [HttpGet("GetPendingRequests/(Teacher-Admin)")]
+        [Authorize(Roles = "Teacher,SuperAdmin")]
+        public async Task<IActionResult> GetPendingRequests([FromQuery] Guid? teacherId = null, [FromQuery] Guid? classId = null)
+        {
+            var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!Guid.TryParse(idClaim, out var currentUserId))
+                return Unauthorized(new { message = "Invalid token user identity." });
+
+            var isSuperAdmin = User.IsInRole("SuperAdmin");
+
+            Guid? targetTeacherId = isSuperAdmin ? teacherId : currentUserId;
+
+            var result = (await enrollmentService.GetPendingRequestsAsync(targetTeacherId, classId)).ToList();
+
+            if (!result.Any())
+            {
+                return Ok(new
+                {
+                    message = "No pending enrollment requests found.",
+                    count = 0,
+                    data = result
+                });
+            }
+
+            return Ok(new
+            {
+                message = "Pending enrollment requests retrieved successfully.",
+                count = result.Count,
+                data = result
+            });
+
+        }
+
+
+
         [HttpGet("ActiveStudentCount/(Teacher-Admin)")]
         [Authorize(Roles = "SuperAdmin,Teacher")]
         public async Task<IActionResult> GetActiveStudentsCount(Guid teacherId)

@@ -1,4 +1,6 @@
 ﻿using WebApplication1.DTO;
+using WebApplication1.DTOs.Academic.Enrollment;
+using WebApplication1.Extensions;
 using WebApplication1.Models.Academic;
 using WebApplication1.Models.Enums;
 using WebApplication1.Repository.Impl;
@@ -77,7 +79,7 @@ namespace WebApplication1.Service.Impl
             }
 
             var currentDate = DateTime.UtcNow;
-
+            
             var feePlan = await classFeePlanRepository.GetCurrentFeePlanAsync( classDetails.Id, currentDate);
 
             if (feePlan == null)
@@ -148,5 +150,17 @@ namespace WebApplication1.Service.Impl
 
             return await enrollmentRepository.ExistsByStudentAndClassAsync(studentUserId, classId);
         }
+
+
+        public async Task<IEnumerable<EnrollmentRequestItemDto>> GetPendingRequestsAsync(Guid? teacherUserId = null, Guid? classId = null)
+        {
+            var pendingRequests = await enrollmentRepository.GetPendingRequestsAsync(teacherUserId, classId);
+            return pendingRequests.Select(e => e.ToRequestItemDto());
+        }
+
+
+        
+
+        
     }
 }

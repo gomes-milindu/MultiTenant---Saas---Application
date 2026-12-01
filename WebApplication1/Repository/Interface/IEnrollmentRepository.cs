@@ -12,5 +12,7 @@ namespace WebApplication1.Repository.Interface
 
         Task<Enrollment> CreateAsync(Enrollment enrollment);
         Task<int> GetTotalActiveStudentsCountByTeacherAsync(Guid teacherUserId);
+
+        Task<IEnumerable<Enrollment>> GetPendingRequestsAsync(Guid? teacherUserId = null, Guid? classId = null);
     }
 }
