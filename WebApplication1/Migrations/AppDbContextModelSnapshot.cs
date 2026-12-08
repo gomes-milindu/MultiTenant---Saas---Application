@@ -173,6 +173,70 @@ namespace WebApplication1.Migrations
                     b.ToTable("Class_Fee_Plans", (string)null);
                 });
 
+            modelBuilder.Entity("WebApplication1.Models.Academic.ClassInvoice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("BillingMonth")
+                        .HasColumnType("int");
+
+                    b.Property<int>("BillingYear")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("ClassFeePlanId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("ClassId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("DueDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("InstituteId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("InvoiceNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("StudentUserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClassFeePlanId");
+
+                    b.HasIndex("InstituteId");
+
+                    b.HasIndex("InvoiceNumber")
+                        .IsUnique();
+
+                    b.HasIndex("StudentUserId");
+
+                    b.HasIndex("ClassId", "StudentUserId", "BillingYear", "BillingMonth")
+                        .IsUnique();
+
+                    b.ToTable("ClassInvoices", (string)null);
+                });
+
             modelBuilder.Entity("WebApplication1.Models.Academic.Enrollment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -831,6 +895,41 @@ namespace WebApplication1.Migrations
                     b.Navigation("Class");
 
                     b.Navigation("CreatedByUser");
+                });
+
+            modelBuilder.Entity("WebApplication1.Models.Academic.ClassInvoice", b =>
+                {
+                    b.HasOne("WebApplication1.Models.Academic.ClassFeePlan", "FeePlan")
+                        .WithMany()
+                        .HasForeignKey("ClassFeePlanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WebApplication1.Models.Academic.Class", "Class")
+                        .WithMany()
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WebApplication1.Models.Academic.Institute", "Institute")
+                        .WithMany()
+                        .HasForeignKey("InstituteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WebApplication1.Models.Auth.User", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Class");
+
+                    b.Navigation("FeePlan");
+
+                    b.Navigation("Institute");
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("WebApplication1.Models.Academic.Enrollment", b =>

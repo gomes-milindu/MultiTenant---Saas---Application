@@ -23,7 +23,7 @@ namespace WebApplication1.Controllers
         }
 
         [HttpPost("RequestEnrollment")]
-        [Authorize(Roles = "Student,SuperAdmin")]
+        [Authorize(Roles = "Student")]
         public async Task<IActionResult> RequestEnrollment([FromBody] CreateEnrollmentDto dto)
         {
 
@@ -129,6 +129,27 @@ namespace WebApplication1.Controllers
             }
 
             return Ok(result);
+        }
+
+
+        [HttpPut("ReviewEnrollment/(Teacher-Admin)")]
+        [Authorize(Roles = "Teacher,SuperAdmin")]
+        public async Task<IActionResult> ReviewEnrollment(Guid enrollmentId, [FromBody] ReviewEnrollmentDto dto)
+        {
+            var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!Guid.TryParse(idClaim, out var currentUserId))
+                return Unauthorized(new { message = "Invalid token user identity." });
+
+            var isSuperAdmin = User.IsInRole("SuperAdmin");
+
+            var result = await enrollmentService.ReviewEnrollmentAsync(enrollmentId, dto, currentUserId, isSuperAdmin);
+
+            return Ok(new
+            {
+                message = dto.IsApproved ? "Student enrollment request approved successfully." : "Student enrollment request rejected.",
+                data = result
+            });
         }
 
     }

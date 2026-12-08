@@ -159,8 +159,57 @@ namespace WebApplication1.Service.Impl
         }
 
 
-        
 
-        
+        public async Task<EnrollmentRequestItemDto> ReviewEnrollmentAsync(Guid enrollmentId,ReviewEnrollmentDto dto, Guid currentUserId, bool isSuperAdmin)
+        {
+            
+            var enrollment = await enrollmentRepository.GetByIdAsync(enrollmentId);
+            
+            if (enrollment == null)
+                throw new KeyNotFoundException("Enrollment request not found.");
+
+            
+            if (!isSuperAdmin && enrollment.Class.TeacherUserId != currentUserId)
+                throw new UnauthorizedAccessException("You are not authorized to manage enrollments for this class.");
+
+            
+            if (enrollment.Status != EnrollmentStatus.Pending)
+                throw new InvalidOperationException($"This enrollment request has already been {enrollment.Status}.");
+
+            if (dto.IsApproved)
+            {
+                
+                var classOwnerTeacherId = enrollment.Class.TeacherUserId;
+
+                var activePackage = await teacherPackageRepository.GetActivePackageByUserIdAsync(classOwnerTeacherId);
+                if (activePackage == null)
+                    throw new InvalidOperationException("The teacher of this class does not have an active subscription package.");
+
+                if (activePackage.Package.MaxStudents.HasValue)
+                {
+                    var limit = activePackage.Package.MaxStudents.Value;
+                    var currentApprovedCount = await enrollmentRepository.GetTotalActiveStudentsCountByTeacherAsync(classOwnerTeacherId);
+
+                    if (currentApprovedCount >= limit)
+                        throw new InvalidOperationException($"The teacher's package limit of {limit} active students has been reached.");
+                }
+
+                
+                enrollment.Status = EnrollmentStatus.Approved;
+                enrollment.ApprovedAt = DateTime.UtcNow;
+                enrollment.ApprovedBy = currentUserId;
+                enrollment.Notes = null;
+            }
+            else
+            {
+                
+                enrollment.Status = EnrollmentStatus.Rejected;
+                enrollment.Notes = dto.RejectionReason?.Trim();
+            }
+
+            await enrollmentRepository.UpdateAsync(enrollment);
+
+            return enrollment.ToRequestItemDto();
+        }
     }
 }

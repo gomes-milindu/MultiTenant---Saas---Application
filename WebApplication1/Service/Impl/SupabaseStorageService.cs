@@ -10,22 +10,22 @@ public class SupabaseStorageService : IFileStorageService
     private readonly string _serviceRoleKey;
     private readonly string _bucketName;
 
-    public SupabaseStorageService(HttpClient httpClient)
+    public SupabaseStorageService(HttpClient httpClient, IConfiguration configuration)
     {
         _httpClient = httpClient;
 
-        var rawUrl = Environment.GetEnvironmentVariable("Supabase__Url");
+        var rawUrl = configuration["Supabase:Url"]?.Trim();
         if (string.IsNullOrWhiteSpace(rawUrl) || !Uri.TryCreate(rawUrl, UriKind.Absolute, out _))
         {
             throw new InvalidOperationException(
-                $"SUPERBASE__URL is missing or invalid in .env file. Current value: '{rawUrl}'");
+                $"Supabase:Url is missing or invalid. Check Supabase__Url in your .env file. Current value: '{rawUrl}'");
         }
 
         _supabaseUrl = rawUrl.TrimEnd('/');
-        _serviceRoleKey = Environment.GetEnvironmentVariable("Supabase__ServiceRoleKey")
-            ?? throw new InvalidOperationException("Supabase ServiceRoleKey is not configured in .env file.");
-        _bucketName = Environment.GetEnvironmentVariable("Supabase__BucketName")
-            ?? throw new InvalidOperationException("Supabase BucketName is not configured in .env file.");
+        _serviceRoleKey = configuration["Supabase:ServiceRoleKey"]?.Trim()
+            ?? throw new InvalidOperationException("Supabase:ServiceRoleKey is missing.");
+        _bucketName = configuration["Supabase:BucketName"]?.Trim()
+            ?? throw new InvalidOperationException("Supabase:BucketName is missing.");
     }
 
     public async Task<string> UploadFileAsync(IFormFile file, string folderPath)

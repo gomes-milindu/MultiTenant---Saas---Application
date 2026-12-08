@@ -79,5 +79,46 @@ namespace WebApplication1.Repository.Impl
                 .AsNoTracking()
                 .ToListAsync();
         }
+
+
+        public async Task<Enrollment?> GetByIdAsync(Guid id)
+        {
+            return await _context.Enrollments
+                .Include(e => e.Student)
+                    .ThenInclude(u => u.Profile)
+                .Include(e => e.Class)
+                    .ThenInclude(c => c.Subject)
+                .Include(e => e.Class)
+                    .ThenInclude(c => c.Batch)
+                .Include(e => e.Class)
+                    .ThenInclude(c => c.Institute)
+                .Include(e => e.Class)
+                    .ThenInclude(c => c.Teacher)
+                .FirstOrDefaultAsync(e => e.Id == id);
+        }
+
+        public async Task UpdateAsync(Enrollment enrollment)
+        {
+            _context.Enrollments.Update(enrollment);
+            await _context.SaveChangesAsync();
+        }
+
+
+        public async Task<IEnumerable<Enrollment>> GetByStudentIdAsync(Guid studentUserId)
+        {
+            return await _context.Enrollments
+                .Include(e => e.Student)
+                    .ThenInclude(u => u.Profile)
+                .Include(e => e.Class)
+                    .ThenInclude(c => c.Subject)
+                .Include(e => e.Class)
+                    .ThenInclude(c => c.Batch)
+                .Include(e => e.Class)
+                    .ThenInclude(c => c.Institute)
+                .Where(e => e.StudentUserId == studentUserId)
+                .OrderByDescending(e => e.RequestedAt)
+                .AsNoTracking()
+                .ToListAsync();
+        }
     }
 }

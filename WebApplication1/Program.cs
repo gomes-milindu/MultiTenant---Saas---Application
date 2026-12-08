@@ -103,6 +103,33 @@ builder.Services
             ValidAudience = builder.Configuration["Jwt:Audience"],
             IssuerSigningKey = new SymmetricSecurityKey(keyBytes)
         };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnChallenge = async context =>
+            {
+                context.HandleResponse();
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                context.Response.ContentType = "application/json";
+                await context.Response.WriteAsJsonAsync(new
+                {
+                    status = 401,
+                    title = "Unauthorized",
+                    message = "Authentication token is missing, invalid, or expired."
+                });
+            },
+            OnForbidden = async context =>
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                context.Response.ContentType = "application/json";
+                await context.Response.WriteAsJsonAsync(new
+                {
+                    status = 403,
+                    title = "Forbidden",
+                    message = "You do not have permission to access this resource."
+                });
+            }
+        };
     });
 
 builder.Services.AddAuthorization();
@@ -175,6 +202,8 @@ builder.Services.AddScoped<ITeacherProfileService, TeacherProfileService>();
 builder.Services.AddHttpClient<IFileStorageService, SupabaseStorageService>();
 builder.Services.AddHostedService<SystemHealthMonitorBackgroundService>();
 builder.Services.AddScoped<IAdminMessagingRepository, AdminMessagingRepository>();
+builder.Services.AddScoped<IClassInvoiceRepository, ClassInvoiceRepository>();
+builder.Services.AddScoped<IClassInvoiceService, ClassInvoiceService>();
 
 // Service registration (මේක දැනටමත් ඇති)
 builder.Services.AddScoped<IAdminMessagingService, AdminMessagingService>();

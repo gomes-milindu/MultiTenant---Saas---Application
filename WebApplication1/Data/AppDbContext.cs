@@ -43,6 +43,7 @@ namespace WebApplication1.Data
         public DbSet<TeacherProfile> TeacherProfiles => Set<TeacherProfile>();
 
         public DbSet<AdminTeacherBroadcastLog> AdminTeacherBroadcastLogs => Set<AdminTeacherBroadcastLog>();
+        public DbSet<ClassInvoice> ClassInvoices => Set<ClassInvoice>();
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -331,6 +332,20 @@ namespace WebApplication1.Data
                       .WithOne()
                       .HasForeignKey<TeacherProfile>(tp => tp.UserId)
                       .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<ClassInvoice>(entity =>
+            {
+                entity.ToTable("ClassInvoices");
+                entity.HasKey(i => i.Id);
+
+                entity.HasIndex(i => i.InvoiceNumber).IsUnique();
+                entity.HasIndex(i => new { i.ClassId, i.StudentUserId, i.BillingYear, i.BillingMonth }).IsUnique();
+
+                entity.HasOne(i => i.Institute).WithMany().HasForeignKey(i => i.InstituteId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(i => i.Class).WithMany().HasForeignKey(i => i.ClassId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(i => i.Student).WithMany().HasForeignKey(i => i.StudentUserId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(i => i.FeePlan).WithMany().HasForeignKey(i => i.ClassFeePlanId).OnDelete(DeleteBehavior.Restrict);
             });
         }
 

@@ -9,5 +9,6 @@ namespace WebApplication1.Service.Interface
         Task<int> GetTotalActiveStudentsCountByTeacherAsync(Guid teacherId);
         Task<bool> ExistsByStudentAndClassAsync(Guid studentUserId, Guid classId);
         Task<IEnumerable<EnrollmentRequestItemDto>> GetPendingRequestsAsync(Guid? teacherUserId = null, Guid? classId = null);
+        Task<EnrollmentRequestItemDto> ReviewEnrollmentAsync(Guid enrollmentId, ReviewEnrollmentDto dto, Guid currentUserId, bool isSuperAdmin);
     }
 }
