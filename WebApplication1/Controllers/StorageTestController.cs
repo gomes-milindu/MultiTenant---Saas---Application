@@ -9,10 +9,12 @@ namespace WebApplication1.Controllers;
 public class StorageTestController : ControllerBase
 {
     private readonly IConfiguration _configuration;
+    private readonly IHttpClientFactory _httpClientFactory;
 
-    public StorageTestController(IConfiguration configuration)
+    public StorageTestController(IConfiguration configuration, IHttpClientFactory httpClientFactory)
     {
         _configuration = configuration;
+        _httpClientFactory = httpClientFactory;
     }
 
     [HttpPost("test-connection")]
@@ -29,7 +31,8 @@ public class StorageTestController : ControllerBase
         var objectPath = $"connection-tests/{fileName}";
         var uploadUrl = $"{supabaseUrl}/storage/v1/object/{bucketName}/{objectPath}";
 
-        using var httpClient = new HttpClient();
+        //using var httpClient = new HttpClient();
+        var httpClient = _httpClientFactory.CreateClient();
         using var request = new HttpRequestMessage(HttpMethod.Post, uploadUrl);
 
         
