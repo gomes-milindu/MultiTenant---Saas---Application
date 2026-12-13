@@ -120,5 +120,16 @@ namespace WebApplication1.Repository.Impl
                 .AsNoTracking()
                 .ToListAsync();
         }
+
+        public async Task<IEnumerable<Enrollment>> GetApprovedEnrollmentsByTeacherIdAsync(Guid teacherUserId, Guid? classId = null)
+        {
+            var query = _context.Enrollments
+                .Where(e => e.Class.TeacherUserId == teacherUserId && e.Status == EnrollmentStatus.Approved);
+
+            if (classId.HasValue && classId.Value != Guid.Empty)
+                query = query.Where(e => e.ClassId == classId.Value);
+
+            return await query.AsNoTracking().ToListAsync();
+        }
     }
 }

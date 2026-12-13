@@ -7,6 +7,8 @@ namespace WebApplication1.Service.Interface
     public interface IClassInvoiceService
     {
         Task<StudentFeeSummaryDto> GetStudentFeeSummaryAsync(Guid targetStudentId, InvoiceStatus? status);
-       // Task<IEnumerable<ClassInvoiceResponseDto>> GetStudentInvoicesAsync(Guid studentUserId, InvoiceStatus? status = null);
+        // IClassInvoiceService.cs වෙත:
+        Task<TeacherFeeSummaryDto> GetTeacherFeeSummaryAsync(Guid teacherUserId, Guid? classId = null, int? year = null, int? month = null, InvoiceStatus? status = null);
+        // Task<IEnumerable<ClassInvoiceResponseDto>> GetStudentInvoicesAsync(Guid studentUserId, InvoiceStatus? status = null);
     }
 }

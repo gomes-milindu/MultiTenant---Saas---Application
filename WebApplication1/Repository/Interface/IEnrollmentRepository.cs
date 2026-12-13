@@ -19,5 +19,7 @@ namespace WebApplication1.Repository.Interface
         Task UpdateAsync(Enrollment enrollment);
 
         Task<IEnumerable<Enrollment>> GetByStudentIdAsync(Guid studentUserId);
+
+        Task<IEnumerable<Enrollment>> GetApprovedEnrollmentsByTeacherIdAsync(Guid teacherUserId, Guid? classId = null);
     }
 }

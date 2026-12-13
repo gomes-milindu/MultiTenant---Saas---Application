@@ -98,5 +98,30 @@ namespace WebApplication1.Service.Impl
                 Invoices = filtered.Select(i => ClassInvoiceMappingExtensions.MapToDto(i)).ToList()
             };
         }
+
+
+        public async Task<TeacherFeeSummaryDto> GetTeacherFeeSummaryAsync(Guid teacherUserId, Guid? classId = null, int? year = null, int? month = null, InvoiceStatus? status = null)
+        {
+            var approvedEnrollments = await enrollmentRepository.GetApprovedEnrollmentsByTeacherIdAsync(teacherUserId, classId);
+            foreach (var enrollment in approvedEnrollments)
+            {
+                await SyncInvoicesForEnrollmentAsync(enrollment);
+            }
+
+            var (totalPending, totalPaid, pendingCount, paidCount) = await classInvoiceRepository.GetTeacherSummaryTotalsAsync(teacherUserId, classId, year, month);
+
+            var filteredInvoices = await classInvoiceRepository.GetByTeacherIdAsync(teacherUserId, classId, year, month, status);
+
+            return new TeacherFeeSummaryDto
+            {
+                TeacherUserId = teacherUserId,
+                TotalPendingAmount = totalPending,
+                TotalPaidAmount = totalPaid,
+                PendingInvoicesCount = pendingCount,
+                PaidInvoicesCount = paidCount,
+                Invoices = filteredInvoices.Select(i => ClassInvoiceMappingExtensions.MapToDto(i)).ToList()
+            };
+        }
+
     }
 }

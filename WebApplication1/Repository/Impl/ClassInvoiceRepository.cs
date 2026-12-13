@@ -67,5 +67,77 @@ namespace WebApplication1.Repository.Impl
             await _context.SaveChangesAsync();
             return invoice;
         }
+
+        public async Task<(decimal TotalPending, decimal TotalPaid, int PendingCount, int PaidCount)> GetTeacherSummaryTotalsAsync(Guid teacherUserId, Guid? classId = null, int? year = null, int? month = null)
+        {
+            var query = _context.ClassInvoices
+                .Where(i => i.Class.TeacherUserId == teacherUserId);
+
+            if (classId.HasValue && classId.Value != Guid.Empty)
+                query = query.Where(i => i.ClassId == classId.Value);
+
+            if (year.HasValue)
+                query = query.Where(i => i.BillingYear == year.Value);
+
+            if (month.HasValue)
+                query = query.Where(i => i.BillingMonth == month.Value);
+
+            var grouped = await query
+                .GroupBy(i => i.Status)
+                .Select(g => new
+                {
+                    Status = g.Key,
+                    Count = g.Count(),
+                    Total = g.Sum(x => x.Amount)
+                })
+                .ToListAsync();
+
+            var totalPending = grouped
+                .Where(x => x.Status == InvoiceStatus.Pending || x.Status == InvoiceStatus.Overdue)
+                .Sum(x => x.Total);
+
+            var pendingCount = grouped
+                .Where(x => x.Status == InvoiceStatus.Pending || x.Status == InvoiceStatus.Overdue)
+                .Sum(x => x.Count);
+
+            var totalPaid = grouped
+                .Where(x => x.Status == InvoiceStatus.Paid)
+                .Sum(x => x.Total);
+
+            var paidCount = grouped
+                .Where(x => x.Status == InvoiceStatus.Paid)
+                .Sum(x => x.Count);
+
+            return (totalPending, totalPaid, pendingCount, paidCount);
+        }
+
+        public async Task<IEnumerable<ClassInvoice>> GetByTeacherIdAsync(Guid teacherUserId, Guid? classId = null, int? year = null, int? month = null, InvoiceStatus? status = null)
+        {
+            var query = _context.ClassInvoices
+                .Include(i => i.Class).ThenInclude(c => c.Subject)
+                .Include(i => i.Class).ThenInclude(c => c.Batch)
+                .Include(i => i.Class).ThenInclude(c => c.Institute)
+                .Include(i => i.Student).ThenInclude(u => u.Profile)
+                .Where(i => i.Class.TeacherUserId == teacherUserId);
+
+            if (classId.HasValue && classId.Value != Guid.Empty)
+                query = query.Where(i => i.ClassId == classId.Value);
+
+            if (year.HasValue)
+                query = query.Where(i => i.BillingYear == year.Value);
+
+            if (month.HasValue)
+                query = query.Where(i => i.BillingMonth == month.Value);
+
+            if (status.HasValue)
+                query = query.Where(i => i.Status == status.Value);
+
+            return await query
+                .OrderByDescending(i => i.BillingYear)
+                .ThenByDescending(i => i.BillingMonth)
+                .ThenByDescending(i => i.CreatedAt)
+                .AsNoTracking()
+                .ToListAsync();
+        }
     }
 }
