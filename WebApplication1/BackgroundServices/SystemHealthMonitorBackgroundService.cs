@@ -6,7 +6,7 @@ using WebApplication1.Service.Interface;
 
 
 namespace WebApplication1.BackgroundServices;
-
+/*
 public class SystemHealthMonitorBackgroundService : BackgroundService
 {
     private readonly IServiceScopeFactory _scopeFactory;
@@ -25,7 +25,7 @@ public class SystemHealthMonitorBackgroundService : BackgroundService
         _healthCheckService = healthCheckService;
         _logger = logger;
     }
-
+    
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         await Task.Delay(TimeSpan.FromSeconds(15), stoppingToken); // after boot server starts monitoring after 15 seconds
@@ -117,4 +117,6 @@ public class SystemHealthMonitorBackgroundService : BackgroundService
             }
         }
     }
+
 }
+*/

@@ -77,12 +77,35 @@ namespace WebApplication1.Controllers
             }
             else
             {
-                // Teacher කෙනෙක් නම් අනිවාර්යයෙන්ම Token ID එක force කරයි (Data leak වැළැක්වීමට)
                 targetTeacherId = currentUserId;
             }
 
             var result = await _instituteService.GetTeacherInstitutesSummaryAsync(targetTeacherId);
             return Ok(result);
+        }
+
+
+        [HttpGet("SerchInstituteById")]
+        [Authorize(Roles = "Teacher,SuperAdmin")]
+        public async Task<IActionResult> GetInstituteById(Guid instituteId)
+        {
+            var result = await _instituteService.GetByIdAsync(instituteId);
+            return Ok(result);
+        }
+
+
+        [HttpDelete("deleteInstitute/{instituteId:guid}")]
+        [Authorize(Roles = "Teacher,SuperAdmin")]
+        public async Task<IActionResult> DeleteInstitute(Guid instituteId)
+        {
+            var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!Guid.TryParse(idClaim, out var currentUserId))
+            {
+                return Unauthorized(new { message = "Invalid token user identity." });
+            }
+
+            await _instituteService.SoftDeleteAsync(instituteId, currentUserId);
+            return Ok(new { message = "Institute archived successfully." });
         }
     }
 }

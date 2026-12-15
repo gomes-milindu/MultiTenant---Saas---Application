@@ -200,7 +200,7 @@ builder.Services.AddScoped<ITeacherPackageService, TeacherPackageService>();
 builder.Services.AddScoped<ITeacherProfileRepository, TeacherProfileRepository>();
 builder.Services.AddScoped<ITeacherProfileService, TeacherProfileService>();
 builder.Services.AddHttpClient<IFileStorageService, SupabaseStorageService>();
-builder.Services.AddHostedService<SystemHealthMonitorBackgroundService>();
+/*builder.Services.AddHostedService<SystemHealthMonitorBackgroundService>();*/
 builder.Services.AddScoped<IAdminMessagingRepository, AdminMessagingRepository>();
 builder.Services.AddScoped<IClassInvoiceRepository, ClassInvoiceRepository>();
 builder.Services.AddScoped<IClassInvoiceService, ClassInvoiceService>();

@@ -2,6 +2,7 @@
 using WebApplication1.Data;
 using WebApplication1.DTO;
 using WebApplication1.Models.Academic;
+using WebApplication1.Models.Enums;
 using WebApplication1.Repository.Interface;
 
 namespace WebApplication1.Repository.Impl
@@ -70,6 +71,35 @@ namespace WebApplication1.Repository.Impl
                 .OrderByDescending(i => i.CreatedAt)
                 .AsNoTracking()
                 .ToListAsync();
+        }
+
+        public async Task<bool> HasAnyClassesAsync(Guid instituteId)
+        {
+            return await _context.Classes
+                .AnyAsync(c => c.InstituteId == instituteId && c.Status != ClassStatus.Archived);
+        }
+
+        public async Task ArchiveInstituteWithClassesAsync(Institute institute)
+        {
+            var now = DateTime.UtcNow;
+
+
+            institute.Status = InstituteStatus.Archived;
+            institute.UpdatedAt = now;
+            _context.Institutes.Update(institute);
+
+
+            var classesToArchive = await _context.Classes
+                .Where(c => c.InstituteId == institute.Id && c.Status != ClassStatus.Archived)
+                .ToListAsync();
+
+            foreach (var cls in classesToArchive)
+            {
+                cls.Status = ClassStatus.Archived;
+                cls.UpdatedAt = now;
+            }
+
+            await _context.SaveChangesAsync();
         }
     }
 }

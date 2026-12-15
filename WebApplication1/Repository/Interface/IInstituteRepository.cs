@@ -11,6 +11,8 @@ namespace WebApplication1.Repository.Interface
         Task<bool> ExistsByNameExcludingIdAsync(string name, Guid ownerUserId, Guid excludeId);
         Task UpdateAsync(Institute institute);
         Task<IEnumerable<Institute>> GetByOwnerTeacherIdAsync(Guid teacherUserId);
+        Task<bool> HasAnyClassesAsync(Guid instituteId);
+        Task ArchiveInstituteWithClassesAsync(Institute institute);
 
     }
 }

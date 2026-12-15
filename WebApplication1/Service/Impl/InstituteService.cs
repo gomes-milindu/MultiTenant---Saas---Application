@@ -149,7 +149,6 @@ namespace WebApplication1.Service.Impl
 
         public async Task<TeacherInstituteSummaryResponseDto> GetTeacherInstitutesSummaryAsync(Guid teacherUserId)
         {
-            // Teacher ඇත්තටම සිටීද සහ Teacher role එකේද යන්න තහවුරු කිරීම
             var teacher = await userRepository.GetUserByIdAsync(teacherUserId)
                 ?? throw new KeyNotFoundException("Teacher not found.");
 
@@ -176,6 +175,65 @@ namespace WebApplication1.Service.Impl
                 TotalInstitutesCount = instituteDtos.Count,
                 Institutes = instituteDtos
             };
+        }
+
+        public async Task<InstituteResponseDto> GetByIdAsync(Guid instituteId)
+        {
+            var institute = await _instituteRepository.GetByIdAsync(instituteId)  ?? throw new KeyNotFoundException($"Institute with ID '{instituteId}' was not found.");
+
+            return new InstituteResponseDto
+            {
+                Id = institute.Id,
+                Name = institute.Name,
+                Description = institute.Description,
+                Status = institute.Status,
+                OwnerUserId = institute.OwnerUserId,
+                CreatedByUserId = institute.CreatedByUserId,
+                CreatedAt = institute.CreatedAt,
+                UpdatedAt = institute.UpdatedAt
+            };
+        }
+
+
+        public async Task SoftDeleteAsync(Guid instituteId, Guid currentUserId)
+        {
+            var user = await userRepository.GetUserByIdAsync(currentUserId)
+                ?? throw new InvalidOperationException("Current user not found.");
+
+            var isSuperAdmin = user.Role == UserRole.SuperAdmin;
+            var isTeacher = user.Role == UserRole.Teacher;
+
+            if (!isSuperAdmin && !isTeacher)
+                throw new InvalidOperationException("You are not allowed to delete institutes.");
+
+            var institute = await _instituteRepository.GetByIdAsync(instituteId)
+                ?? throw new KeyNotFoundException("Institute not found.");
+
+            if (isTeacher && institute.OwnerUserId != user.Id)
+                throw new UnauthorizedAccessException("Teachers can only delete their own institutes.");
+
+            if (institute.Status == InstituteStatus.Archived)
+                throw new InvalidOperationException("This institute is already archived.");
+
+   
+            if (isTeacher)
+            {
+         
+                if (await _instituteRepository.HasAnyClassesAsync(instituteId))
+                {
+                    throw new InvalidOperationException(
+                        "Cannot delete this institute because it still has classes assigned to it. Please archive or remove the classes first.");
+                }
+
+                institute.Status = InstituteStatus.Archived;
+                institute.UpdatedAt = DateTime.UtcNow;
+                await _instituteRepository.UpdateAsync(institute);
+            }
+            else // isSuperAdmin
+            {
+ 
+                await _instituteRepository.ArchiveInstituteWithClassesAsync(institute);
+            }
         }
 
     }
