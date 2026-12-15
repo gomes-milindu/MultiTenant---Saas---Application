@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using WebApplication1.DTO;
 using WebApplication1.Service.Impl;
@@ -34,6 +35,54 @@ namespace WebApplication1.Controllers
                 data = result
             });
 
+        }
+
+        [HttpPut("UpdateInstitute")]
+        [Authorize(Roles = "Teacher,SuperAdmin")]
+        public async Task<IActionResult> UpdateInstitute(Guid instituteId, [FromBody] UpdateInstituteDto dto)
+        {
+            var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!Guid.TryParse(idClaim, out var currentUserId))
+            {
+                return Unauthorized(new { message = "Invalid token user identity." });
+            }
+
+            var result = await _instituteService.UpdateAsync(instituteId, dto, currentUserId);
+            return Ok(new
+            {
+                message = "Institute updated successfully.",
+                data = result
+            });
+        }
+
+
+        [HttpGet("GetMyInstitute")]
+        [Authorize(Roles = "Teacher,SuperAdmin")]
+        public async Task<IActionResult> GetTeacherInstitutes([FromQuery] Guid? teacherId = null)
+        {
+            var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!Guid.TryParse(idClaim, out var currentUserId))
+            {
+                return Unauthorized(new { message = "Invalid token user identity." });
+            }
+
+            Guid targetTeacherId;
+            if (User.IsInRole("SuperAdmin"))
+            {
+                if (!teacherId.HasValue || teacherId.Value == Guid.Empty)
+                {
+                    return BadRequest(new { message = "Teacher ID is required when viewing as SuperAdmin." });
+                }
+                targetTeacherId = teacherId.Value;
+            }
+            else
+            {
+                // Teacher කෙනෙක් නම් අනිවාර්යයෙන්ම Token ID එක force කරයි (Data leak වැළැක්වීමට)
+                targetTeacherId = currentUserId;
+            }
+
+            var result = await _instituteService.GetTeacherInstitutesSummaryAsync(targetTeacherId);
+            return Ok(result);
         }
     }
 }

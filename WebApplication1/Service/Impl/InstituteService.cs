@@ -85,5 +85,98 @@ namespace WebApplication1.Service.Impl
         }
 
 
+        public async Task<InstituteResponseDto> UpdateAsync(Guid instituteId, UpdateInstituteDto dto, Guid currentUserId)
+        {
+            var name = dto.Name.Trim();
+            var hasTeacher = !string.IsNullOrWhiteSpace(dto.TeacherUsername);
+
+            var updater = await userRepository.GetUserByIdAsync(currentUserId)
+                ?? throw new InvalidOperationException("Current user not found.");
+
+            var isSuperAdmin = updater.Role == UserRole.SuperAdmin;
+            var isTeacher = updater.Role == UserRole.Teacher;
+
+            if (!isSuperAdmin && !isTeacher)
+                throw new InvalidOperationException("You are not allowed to update institutes.");
+
+            var institute = await _instituteRepository.GetByIdAsync(instituteId)
+                ?? throw new KeyNotFoundException("Institute not found.");
+
+            if (isTeacher && institute.OwnerUserId != updater.Id)
+                throw new UnauthorizedAccessException("Teachers can only edit their own institutes.");
+
+            Guid targetOwnerId = institute.OwnerUserId;
+
+            if (isSuperAdmin && hasTeacher)
+            {
+                var newOwner = await userRepository.GetUserByUsername(dto.TeacherUsername!.Trim())
+                    ?? throw new InvalidOperationException($"Teacher '{dto.TeacherUsername}' does not exist.");
+
+                if (newOwner.Role != UserRole.Teacher)
+                    throw new InvalidOperationException("The specified user is not a teacher.");
+
+                targetOwnerId = newOwner.Id;
+            }
+
+            if (await _instituteRepository.ExistsByNameExcludingIdAsync(name, targetOwnerId, instituteId))
+                throw new InvalidOperationException("This teacher already has another institute with this name.");
+
+            institute.Name = name;
+            institute.Description = dto.Description?.Trim();
+            institute.OwnerUserId = targetOwnerId;
+            institute.UpdatedAt = DateTime.UtcNow;
+
+            if (isSuperAdmin && dto.Status.HasValue)
+            {
+                institute.Status = dto.Status.Value;
+            }
+
+            await _instituteRepository.UpdateAsync(institute);
+
+            return new InstituteResponseDto
+            {
+                Id = institute.Id,
+                Name = institute.Name,
+                Description = institute.Description,
+                Status = institute.Status,
+                OwnerUserId = institute.OwnerUserId,
+                CreatedByUserId = institute.CreatedByUserId,
+                CreatedAt = institute.CreatedAt,
+                UpdatedAt = institute.UpdatedAt
+            };
+        }
+
+
+        public async Task<TeacherInstituteSummaryResponseDto> GetTeacherInstitutesSummaryAsync(Guid teacherUserId)
+        {
+            // Teacher ඇත්තටම සිටීද සහ Teacher role එකේද යන්න තහවුරු කිරීම
+            var teacher = await userRepository.GetUserByIdAsync(teacherUserId)
+                ?? throw new KeyNotFoundException("Teacher not found.");
+
+            if (teacher.Role != UserRole.Teacher)
+                throw new InvalidOperationException("The specified user is not a teacher.");
+
+            var institutes = (await _instituteRepository.GetByOwnerTeacherIdAsync(teacherUserId)).ToList();
+
+            var instituteDtos = institutes.Select(i => new InstituteResponseDto
+            {
+                Id = i.Id,
+                Name = i.Name,
+                Description = i.Description,
+                Status = i.Status,
+                OwnerUserId = i.OwnerUserId,
+                CreatedByUserId = i.CreatedByUserId,
+                CreatedAt = i.CreatedAt,
+                UpdatedAt = i.UpdatedAt
+            }).ToList();
+
+            return new TeacherInstituteSummaryResponseDto
+            {
+                TeacherId = teacherUserId,
+                TotalInstitutesCount = instituteDtos.Count,
+                Institutes = instituteDtos
+            };
+        }
+
     }
 }

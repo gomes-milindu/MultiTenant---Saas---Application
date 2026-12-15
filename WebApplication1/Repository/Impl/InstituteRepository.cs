@@ -39,25 +39,37 @@ namespace WebApplication1.Repository.Impl
                 .AnyAsync(i => i.Name == trimmedName && i.OwnerUserId == currentUserId);
         }
 
-        
 
-        public async Task<InstituteResponseDto?> GetByIdAsync(Guid instituteId)
+
+        public async Task<Institute?> GetByIdAsync(Guid instituteId)
         {
             return await _context.Institutes
-            .AsNoTracking()
-            .Where(i => i.Id == instituteId)
-            .Select(i => new InstituteResponseDto
-            {
-                Id = i.Id,
-                Name = i.Name,
-                Description = i.Description,
-                Status = i.Status,
-                OwnerUserId = i.OwnerUserId,
-                CreatedByUserId = i.CreatedByUserId,
-                CreatedAt = i.CreatedAt,
-                UpdatedAt = i.UpdatedAt
-            })
-            .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(i => i.Id == instituteId);
+        }
+
+
+        public async Task<bool> ExistsByNameExcludingIdAsync(string name, Guid ownerUserId, Guid excludeId)
+        {
+            var trimmed = name.Trim().ToLower();
+            return await _context.Institutes
+                .AnyAsync(i => i.OwnerUserId == ownerUserId
+                            && i.Id != excludeId
+                            && i.Name.ToLower() == trimmed);
+        }
+
+        public async Task UpdateAsync(Institute institute)
+        {
+            _context.Institutes.Update(institute);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<IEnumerable<Institute>> GetByOwnerTeacherIdAsync(Guid teacherUserId)
+        {
+            return await _context.Institutes
+                .Where(i => i.OwnerUserId == teacherUserId)
+                .OrderByDescending(i => i.CreatedAt)
+                .AsNoTracking()
+                .ToListAsync();
         }
     }
 }

@@ -7,7 +7,10 @@ namespace WebApplication1.Repository.Interface
     {
         Task<InstituteResponseDto> CreateAsync(Institute institute);
         Task<bool> ExistsByNameAsync(string trimmedName, Guid currentUserId);
-        Task<InstituteResponseDto?> GetByIdAsync(Guid instituteId);
-        
+        Task<Institute?> GetByIdAsync(Guid instituteId);
+        Task<bool> ExistsByNameExcludingIdAsync(string name, Guid ownerUserId, Guid excludeId);
+        Task UpdateAsync(Institute institute);
+        Task<IEnumerable<Institute>> GetByOwnerTeacherIdAsync(Guid teacherUserId);
+
     }
 }
