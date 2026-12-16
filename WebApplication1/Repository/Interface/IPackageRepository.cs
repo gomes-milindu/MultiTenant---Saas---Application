@@ -7,5 +7,7 @@ namespace WebApplication1.Repository.Interface
         Task<Package> CreateAsync(Package package);
         Task<bool> ExistsByCodeAsync(string trimmedCode);
         Task<Package?> GetPackagesByIdAsync(Guid id);
+        Task UpdateAsync(Package package);
+        Task<IEnumerable<Package>> GetAllActiveAsync();
     }
 }

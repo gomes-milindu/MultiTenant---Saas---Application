@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using WebApplication1.DTO;
+using WebApplication1.Service.Impl;
 using WebApplication1.Service.Interface;
 
 namespace WebApplication1.Controllers
@@ -17,6 +18,7 @@ namespace WebApplication1.Controllers
         {
             this.packageService = packageService;
         }
+
 
         [HttpPost("CreatePackages")]
         [Authorize(Roles = "SuperAdmin")]
@@ -39,6 +41,26 @@ namespace WebApplication1.Controllers
 
         }
 
-        
+        [HttpPut("EditPackages")]
+        [Authorize(Roles = "SuperAdmin")] 
+        public async Task<IActionResult> EditPackage(Guid id, [FromBody] UpdatePackageDto dto)
+        {
+            var updated = await packageService.UpdateAsync(id, dto);
+            return Ok(new
+            {
+                message = "Package updated successfully.",
+                data = updated
+            });
+        }
+
+        [HttpGet("GetAllActivePackages")]
+        [Authorize(Roles = "SuperAdmin")]
+        public async Task<IActionResult> GetAllPackages()
+        {
+            var packages = await packageService.GetAllActiveAsync();
+            return Ok(packages);
+        }
+
+
     }
 }

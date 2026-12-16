@@ -30,6 +30,22 @@ namespace WebApplication1.Repository.Impl
                 .AsNoTracking()
                 .FirstOrDefaultAsync(p => p.Id == id);
         }
+
+        public async Task UpdateAsync(Package package)
+        {
+            _context.Packages.Update(package);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<IEnumerable<Package>> GetAllActiveAsync()
+        {
+            return await _context.Packages
+                .Where(p => p.IsActive)
+                .OrderBy(p => p.SortOrder)
+                .ThenBy(p => p.Price)
+                .AsNoTracking()
+                .ToListAsync();
+        }
     }
     
 }
